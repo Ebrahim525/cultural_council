@@ -116,7 +116,7 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     monthPanel.hidden = view !== 'month';
     agendaHeading.textContent = view === 'month' ? 'Events this month' : 'Upcoming Events';
     empty.hidden = visible.length > 0;
-    empty.textContent = view === 'month' ? 'No confirmed events for this month.' : 'No upcoming events are currently confirmed.';
+    empty.textContent = view === 'month' ? 'No confirmed events for this month.' : 'No upcoming events.';
     if (view === 'month') drawMonth(visible);
   }
 
