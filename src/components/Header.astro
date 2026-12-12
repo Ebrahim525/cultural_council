@@ -1,0 +1,81 @@
+---
+import { directories, groupPath, groups } from '../data/content';
+const { path } = Astro.props;
+const isActive = (target: string) => path === target || path === target.slice(0, -1);
+---
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="NIT Calicut Cultural Council home">
+      <img src="/images/nitc.png" width="38" height="45" alt="" />
+      <span><b>NIT Calicut</b><small>Cultural Council</small></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" hidden>
+      <span class="menu-icon" aria-hidden="true"></span> Menu
+    </button>
+    <nav id="site-navigation" class="main-nav" aria-label="Main navigation">
+      <a class="nav-link" href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
+      <a class="nav-link" href="/council/" aria-current={isActive('/council/') ? 'page' : undefined}>Council</a>
+      {Object.entries(directories).map(([kind, directory]) => (
+        <details class="nav-dropdown">
+          <summary class:list={['nav-link', { 'section-active': path.startsWith('/' + kind) }]}>
+            {directory.label} <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="dropdown-panel">
+            <a class="dropdown-all" href={'/' + kind + '/'}>View all {directory.label.toLowerCase()}</a>
+            <ul>
+              {groups.filter((group) => group.kind === kind).map((group) => (
+                <li><a href={groupPath(group)} aria-current={isActive(groupPath(group)) ? 'page' : undefined}>{group.name}</a></li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      ))}
+      <a class="button button-primary nav-calendar" href="/calendar/" aria-current={isActive('/calendar/') ? 'page' : undefined}>
+        <span class="icon-calendar" aria-hidden="true"></span> Cultural Calendar
+      </a>
+    </nav>
+  </div>
+</header>
+<script>
+  const menu = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav = document.querySelector<HTMLElement>('.main-nav');
+  const dropdowns = Array.from(document.querySelectorAll<HTMLDetailsElement>('.nav-dropdown'));
+
+  if (menu && nav) {
+    menu.hidden = false;
+    nav.dataset.mobileReady = 'true';
+    menu.addEventListener('click', () => {
+      const expanded = menu.getAttribute('aria-expanded') !== 'true';
+      menu.setAttribute('aria-expanded', String(expanded));
+      nav.dataset.open = String(expanded);
+      if (!expanded) dropdowns.forEach((dropdown) => { dropdown.open = false; });
+    });
+  }
+
+  dropdowns.forEach((dropdown) => {
+    dropdown.addEventListener('toggle', () => {
+      if (dropdown.open) {
+        dropdowns.filter((other) => other !== dropdown).forEach((other) => { other.open = false; });
+      }
+    });
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Node)) return;
+    dropdowns.forEach((dropdown) => {
+      if (!dropdown.contains(event.target as Node)) dropdown.open = false;
+    });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const expanded = dropdowns.find((dropdown) => dropdown.open);
+    if (expanded) {
+      expanded.open = false;
+      expanded.querySelector('summary')?.focus();
+    } else if (menu?.getAttribute('aria-expanded') === 'true') {
+      menu.click();
+      menu.focus();
+    }
+  });
+</script>

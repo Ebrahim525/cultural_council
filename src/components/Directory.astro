@@ -1,0 +1,56 @@
+---
+import PageIntro from './PageIntro.astro';
+import { directories, groupPath, groups, type Group } from '../data/content';
+const { kind } = Astro.props as { kind: Group['kind'] };
+const directory = directories[kind];
+const items = groups.filter((group) => group.kind === kind);
+---
+<PageIntro title={directory.label} description={directory.description} />
+<section class="container directory-body" aria-label={directory.label}>
+  <div class="directory-toolbar">
+    <div>
+      <label for="directory-search">Find {kind === 'clubs' ? 'a club' : 'a home team'}</label>
+      <input id="directory-search" type="search" placeholder="Search by name or activity" autocomplete="off" disabled />
+    </div>
+    <p id="directory-count" role="status">{items.length} {kind === 'clubs' ? 'clubs' : 'home teams'}</p>
+  </div>
+  <ul class="directory-list" data-item-label={kind === 'clubs' ? 'club' : 'home team'}>
+    {items.map((group) => (
+      <li data-name={`${group.name} ${group.category} ${group.slug.replaceAll('-', ' ')}`.toLowerCase()}>
+        <a class="group-card" href={groupPath(group)}>
+          {group.cover
+            ? <img class="group-card-media" src={group.cover.src} width={group.cover.width} height={group.cover.height} alt="" loading="lazy" />
+            : <span class:list={['group-card-media', 'group-card-art', kind === 'clubs' && 'club-card-art']} aria-hidden="true"></span>}
+          <div>
+            <span class="group-category">{group.category}</span>
+            <h2>{group.name}</h2>
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p id="directory-empty" class="empty-panel" hidden>No groups match your search.</p>
+</section>
+<script>
+  const search = document.querySelector<HTMLInputElement>('#directory-search');
+  const list = document.querySelector<HTMLUListElement>('.directory-list');
+  const count = document.querySelector('#directory-count');
+  const empty = document.querySelector<HTMLElement>('#directory-empty');
+  if (search && list && count && empty) {
+    const cards = list.querySelectorAll<HTMLLIElement>('[data-name]');
+    const itemLabel = list.dataset.itemLabel;
+    search.disabled = false;
+    const update = () => {
+      const query = search.value.trim().toLowerCase().split(/\s+/);
+      let shown = 0;
+      cards.forEach((card) => {
+        card.hidden = !query.every((word) => card.dataset.name?.includes(word));
+        if (!card.hidden) shown++;
+      });
+      count.textContent = `${shown} ${itemLabel}${shown === 1 ? '' : 's'}`;
+      empty.hidden = shown !== 0;
+    };
+    search.addEventListener('input', update);
+    update();
+  }
+</script>

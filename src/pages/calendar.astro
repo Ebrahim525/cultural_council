@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { events } from '../data/content';
+
+const organizers = [...new Set(events.map((event) => event.organizer))].sort();
+const dateLabel = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+---
+<Base title="Cultural Calendar">
+  <PageIntro title="Cultural Calendar" description="Browse confirmed cultural events at NIT Calicut. Event times are shown in IST." />
+  <section class="container calendar-body" aria-label="Calendar and events">
+    <div class="calendar-toolbar" hidden>
+      <div class="calendar-view" aria-label="Calendar view">
+        <button type="button" data-view="month" aria-pressed="true">Month view</button>
+        <button type="button" data-view="agenda" aria-pressed="false">Upcoming agenda</button>
+      </div>
+      <label class="calendar-filter">Organizer
+        <select id="calendar-organizer">
+          <option value="">All organizers</option>
+          {organizers.map((organizer) => <option value={organizer}>{organizer}</option>)}
+        </select>
+      </label>
+    </div>
+    <div class="calendar-month" hidden>
+      <div class="calendar-month-header">
+        <button type="button" class="button button-outline" id="previous-month" aria-label="Previous month">Previous</button>
+        <h2 id="month-label" aria-live="polite"></h2>
+        <button type="button" class="button button-outline" id="next-month" aria-label="Next month">Next</button>
+      </div>
+      <table class="month-grid" aria-labelledby="month-label">
+        <thead><tr>{weekdays.map((day) => <th scope="col">{day}</th>)}</tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="calendar-agenda">
+      <h2 id="agenda-label">Cultural Events</h2>
+      <p class="empty-panel" id="agenda-empty" role="status">{events.length ? '' : 'No confirmed events have been added to the cultural calendar yet.'}</p>
+      <ul class="agenda-events" aria-labelledby="agenda-label">
+        {events.map((event) => (
+          <li id={'event-' + event.id} data-date={event.date} data-organizer={event.organizer} data-title={event.title}>
+            <time datetime={event.date}>{dateLabel.format(new Date(event.date + 'T00:00:00Z'))}</time>
+            <div>
+              <h3>{event.title}</h3>
+              <p>{[event.time ? event.time + ' IST' : '', event.venue].filter(Boolean).join(' · ')}</p>
+              {event.groupPath ? <a href={event.groupPath}>{event.organizer}</a> : <span>{event.organizer}</span>}
+              {event.link && <a class="text-link" href={event.link}>Event details</a>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+<script>
+  const toolbar = document.querySelector<HTMLElement>('.calendar-toolbar')!;
+  const monthPanel = document.querySelector<HTMLElement>('.calendar-month')!;
+  const grid = document.querySelector<HTMLTableSectionElement>('.month-grid tbody')!;
+  const heading = document.querySelector<HTMLElement>('#month-label')!;
+  const agendaHeading = document.querySelector<HTMLElement>('#agenda-label')!;
+  const empty = document.querySelector<HTMLElement>('#agenda-empty')!;
+  const filter = document.querySelector<HTMLSelectElement>('#calendar-organizer')!;
+  const records = Array.from(document.querySelectorAll<HTMLLIElement>('.agenda-events li'));
+  const controls = toolbar.querySelectorAll<HTMLButtonElement>('[data-view]');
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const [year, month] = today.split('-').map(Number);
+  const monthTitle = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  let displayed = new Date(Date.UTC(year, month - 1, 1));
+  let view = new URLSearchParams(location.search).get('view') === 'agenda' ? 'agenda' : 'month';
+
+  function drawMonth(visible: HTMLLIElement[]) {
+    const y = displayed.getUTCFullYear();
+    const m = displayed.getUTCMonth();
+    const firstDay = (displayed.getUTCDay() + 6) % 7;
+    const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    heading.textContent = monthTitle.format(displayed);
+    grid.replaceChildren();
+
+    for (let row = 0; row < Math.ceil((firstDay + days) / 7); row++) {
+      const week = grid.insertRow();
+      for (let col = 0; col < 7; col++) {
+        const day = row * 7 + col - firstDay + 1;
+        const cell = week.insertCell();
+        if (day < 1 || day > days) {
+          cell.className = 'outside-month';
+          continue;
+        }
+        const date = new Date(Date.UTC(y, m, day)).toISOString().slice(0, 10);
+        const number = document.createElement('time');
+        number.dateTime = date;
+        number.textContent = String(day);
+        if (date === today) number.setAttribute('aria-current', 'date');
+        cell.append(number);
+
+        for (const record of visible.filter((item) => item.dataset.date === date)) {
+          const link = document.createElement('a');
+          link.href = '#' + record.id;
+          link.className = 'day-event';
+          link.textContent = record.dataset.title || 'Event';
+          cell.append(link);
+        }
+      }
+    }
+  }
+
+  function render() {
+    const currentMonth = displayed.toISOString().slice(0, 7);
+    const visible = records.filter((record) => {
+      const date = record.dataset.date || '';
+      const organizerMatches = !filter.value || record.dataset.organizer === filter.value;
+      return organizerMatches && (view === 'month' ? date.startsWith(currentMonth) : date >= today);
+    });
+    const visibleSet = new Set(visible);
+    records.forEach((record) => { record.hidden = !visibleSet.has(record); });
+    controls.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+    monthPanel.hidden = view !== 'month';
+    agendaHeading.textContent = view === 'month' ? 'Events this month' : 'Upcoming Events';
+    empty.hidden = visible.length > 0;
+    empty.textContent = view === 'month' ? 'No confirmed events for this month.' : 'No upcoming events are currently confirmed.';
+    if (view === 'month') drawMonth(visible);
+  }
+
+  document.querySelector('#previous-month')?.addEventListener('click', () => {
+    displayed.setUTCMonth(displayed.getUTCMonth() - 1);
+    render();
+  });
+  document.querySelector('#next-month')?.addEventListener('click', () => {
+    displayed.setUTCMonth(displayed.getUTCMonth() + 1);
+    render();
+  });
+  controls.forEach((button) => button.addEventListener('click', () => {
+    view = button.dataset.view || 'month';
+    const url = new URL(location.href);
+    if (view === 'agenda') url.searchParams.set('view', 'agenda');
+    else url.searchParams.delete('view');
+    history.replaceState(null, '', url);
+    render();
+  }));
+  filter.addEventListener('change', render);
+  toolbar.hidden = false;
+  render();
+</script>

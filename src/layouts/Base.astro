@@ -1,0 +1,35 @@
+---
+import Header from '../components/Header.astro';
+import '../styles/site.css';
+
+const { title, description = 'Explore student culture at NIT Calicut.' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#321320" />
+    <link rel="icon" type="image/png" href="/images/nitc.png" />
+    <title>{title} | NIT Calicut Cultural Council</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header path={Astro.url.pathname} />
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="footer-title" href="/">NIT Calicut<br /><span>Cultural Council</span></a>
+        <nav aria-label="Footer">
+          <a href="/council/">Council</a>
+          <a href="/home-teams/">Home Teams</a>
+          <a href="/clubs/">Cultural Clubs</a>
+          <a href="/calendar/">Calendar</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

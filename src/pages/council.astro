@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import People from '../components/People.astro';
+import { council } from '../data/content';
+---
+<Base title="Cultural Council">
+  <PageIntro label="Academic year 2026–27" title="Cultural Council" />
+  <section class="container council-body" aria-labelledby="council-members">
+    <h2 id="council-members">Council Members</h2>
+    {council.length ? <People people={council} showPortraits={false} /> : <p class="empty-panel">The current council roster is awaiting confirmation.</p>}
+  </section>
+</Base>

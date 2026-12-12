@@ -1,0 +1,17 @@
+---
+import type { Person } from '../data/content';
+const { people, showPortraits = true } = Astro.props as {
+  people: Person[];
+  showPortraits?: boolean;
+};
+---
+<ul class="people-grid">
+  {people.map((person) => (
+    <li class="person-card">
+      {showPortraits && (person.photo
+        ? <img src={person.photo} alt="" width="54" height="54" loading="lazy" />
+        : <span class="initials" aria-hidden="true">{person.name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('')}</span>)}
+      <div><strong>{person.name}</strong>{person.role && <span>{person.role}</span>}</div>
+    </li>
+  ))}
+</ul>

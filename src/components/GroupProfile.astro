@@ -1,0 +1,105 @@
+---
+import PageIntro from './PageIntro.astro';
+import People from './People.astro';
+import Roster from './Roster.astro';
+import EventFeed from './EventFeed.astro';
+import Gallery from './Gallery.astro';
+import { directories, events, type Group } from '../data/content';
+const { group } = Astro.props as { group: Group };
+const directory = directories[group.kind];
+const hasCalendarEvents = events.some((event) => event.group === group.slug);
+const hasPastEvents = group.pastEvents.length > 0;
+const hasEvents = hasCalendarEvents || hasPastEvents;
+const hasGallery = group.gallery.length > 0 || Boolean(group.galleryUrl);
+const hasOverview = group.intro.length > 0 || Boolean(group.links?.length);
+const sections = [
+  { id: 'execom', label: 'Execom', available: group.execom.length > 0 },
+  { id: 'members', label: 'Members', available: group.members.length > 0 },
+  { id: 'achievements', label: 'Achievements', available: group.achievements.length > 0 },
+  { id: 'events', label: 'Events', available: hasEvents },
+  { id: 'alumni', label: 'Alumni', available: group.alumni.length > 0 },
+  { id: 'photo-gallery', label: 'Photo Gallery', available: hasGallery },
+].filter(({ available }) => available);
+---
+<PageIntro label={directory.singular + ' · ' + group.category} title={group.name} />
+<div class="container profile">
+  <a class="text-link directory-back" href={'/' + group.kind + '/'}>All {directory.label}</a>
+  {(hasOverview || group.cover) && (
+    <div class:list={['profile-overview', { 'with-photo': hasOverview && group.cover }]}>
+      {hasOverview && (
+        <div>
+          <h2>About {group.name}</h2>
+          {group.intro.map((paragraph) => <p>{paragraph}</p>)}
+          {group.links && group.links.length > 0 && (
+            <ul class="profile-links" aria-label="Club links">
+              {group.links.map(({ label, href }) => <li><a class="text-link" href={href}>{label}</a></li>)}
+            </ul>
+          )}
+        </div>
+      )}
+      {group.cover && <img class="profile-cover" src={group.cover.src} alt={group.cover.alt} width={group.cover.width} height={group.cover.height} />}
+    </div>
+  )}
+  {sections.length > 0 && (
+    <>
+      <nav class="profile-nav" aria-label="On this page">
+        {sections.map(({ id, label }) => <a href={'#' + id}>{label}</a>)}
+      </nav>
+      <div class="profile-sections">
+        {group.execom.length > 0 && (
+          <section id="execom">
+            <h2>Execom</h2>
+            <People people={group.execom} />
+          </section>
+        )}
+        {group.members.length > 0 && (
+          <section id="members">
+            <h2>Members</h2>
+            <Roster roster={group.members} />
+          </section>
+        )}
+        {group.achievements.length > 0 && (
+          <section id="achievements">
+            <h2>Achievements</h2>
+            <ul class="record-list">{group.achievements.map((achievement) => <li>{achievement}</li>)}</ul>
+          </section>
+        )}
+        {hasEvents && (
+          <section id="events" data-upcoming-only={!hasPastEvents || undefined}>
+            <h2>Events</h2>
+            {hasCalendarEvents && <EventFeed group={group.slug} />}
+            {hasPastEvents && (
+              <>
+                <h3>{group.kind === 'clubs' ? 'Events and activities' : 'Past events and participation'}</h3>
+                <ul class="record-list">
+                  {group.pastEvents.map((event) => typeof event === 'string' ? <li>{event}</li> : (
+                    <li class="activity-record">
+                      <strong>{event.title}</strong>
+                      {event.details && <p class="activity-details">{event.details}</p>}
+                      {event.description && <p class="activity-description">{event.description}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+        )}
+        {group.alumni.length > 0 && (
+          <section id="alumni">
+            <h2>Alumni</h2>
+            <Roster roster={group.alumni} />
+          </section>
+        )}
+        {hasGallery && (
+          <section id="photo-gallery">
+            <h2>Photo Gallery</h2>
+            {group.gallery.length > 0 && <Gallery gallery={group.gallery} />}
+            {group.galleryUrl && (
+              <p class="gallery-link"><a class="text-link" href={group.galleryUrl}>View photos on Google Drive</a></p>
+            )}
+          </section>
+        )}
+      </div>
+    </>
+  )}
+</div>

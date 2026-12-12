@@ -1,0 +1,40 @@
+---
+import { events } from '../data/content';
+const { group, limit, empty, variant = 'standard' } = Astro.props;
+const matches = group ? events.filter((event) => event.group === group) : events;
+---
+<div class:list={['event-feed', variant === 'home' && 'event-feed-home']} data-limit={limit}>
+  {variant === 'home' && <span class="event-symbol" aria-hidden="true"><span class="icon-calendar"></span></span>}
+  {empty && <p class="event-empty">{empty}</p>}
+  <ul class="event-list" hidden>
+    {matches.map((event) => (
+      <li data-event-date={event.date} hidden>
+        <time datetime={event.date}>{new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(event.date + 'T00:00:00Z'))}</time>
+        <div>
+          <strong>{event.title}</strong>
+          <span>{[event.time ? event.time + ' IST' : '', event.venue, event.organizer].filter(Boolean).join(' · ')}</span>
+          {event.link && <a href={event.link}>Event details</a>}
+        </div>
+      </li>
+    ))}
+  </ul>
+  {variant === 'home' && <a class="text-link" href="/calendar/">View cultural calendar</a>}
+</div>
+<script>
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  document.querySelectorAll<HTMLElement>('.event-feed').forEach((feed) => {
+    const limit = Number(feed.dataset.limit || Infinity);
+    let shown = 0;
+    feed.querySelectorAll<HTMLElement>('[data-event-date]').forEach((item) => {
+      if ((item.dataset.eventDate ?? '') >= today && shown < limit) {
+        item.hidden = false;
+        shown++;
+      }
+    });
+    if (shown > 0) {
+      feed.querySelector<HTMLElement>('.event-list')!.hidden = false;
+      feed.querySelector<HTMLElement>('.event-empty')?.setAttribute('hidden', '');
+      feed.querySelector<HTMLElement>('.event-symbol')?.setAttribute('hidden', '');
+    }
+  });
+</script>

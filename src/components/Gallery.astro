@@ -1,0 +1,64 @@
+---
+import type { Photo } from '../data/content';
+const { gallery } = Astro.props as { gallery: Photo[] };
+---
+<div class="gallery">
+  <ul class="gallery-grid">
+    {gallery.map((photo) => (
+      <li>
+        <a href={photo.src} data-gallery-image data-caption={photo.alt}>
+          <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" />
+        </a>
+      </li>
+    ))}
+  </ul>
+  <dialog aria-label="Photo gallery viewer">
+    <div class="gallery-controls">
+      <button class="button button-light" type="button" data-gallery-prev>Previous</button>
+      <button class="button button-light" type="button" data-gallery-next>Next</button>
+      <form method="dialog"><button class="button button-light" type="submit" autofocus>Close</button></form>
+    </div>
+    <figure>
+      <img data-large-image alt="" />
+      <figcaption data-large-caption aria-live="polite"></figcaption>
+    </figure>
+  </dialog>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.gallery').forEach((gallery) => {
+    const photos = Array.from(gallery.querySelectorAll<HTMLAnchorElement>('[data-gallery-image]'));
+    const dialog = gallery.querySelector<HTMLDialogElement>('dialog')!;
+    const image = dialog.querySelector<HTMLImageElement>('[data-large-image]')!;
+    const caption = dialog.querySelector<HTMLElement>('[data-large-caption]')!;
+    let current = 0;
+    let opener: HTMLAnchorElement | undefined;
+
+    const showPhoto = (index: number) => {
+      current = (index + photos.length) % photos.length;
+      const photo = photos[current];
+      image.src = photo.href;
+      image.alt = photo.dataset.caption || '';
+      caption.textContent = photo.dataset.caption || '';
+    };
+
+    photos.forEach((photo, index) => photo.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      opener = photo;
+      showPhoto(index);
+      dialog.showModal();
+    }));
+    dialog.querySelectorAll<HTMLButtonElement>('[data-gallery-prev], [data-gallery-next]').forEach((button) => {
+      button.hidden = photos.length < 2;
+      button.addEventListener('click', () => showPhoto(current + (button.hasAttribute('data-gallery-next') ? 1 : -1)));
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') showPhoto(current - 1);
+      if (event.key === 'ArrowRight') showPhoto(current + 1);
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+  });
+</script>

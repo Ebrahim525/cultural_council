@@ -1,0 +1,11 @@
+---
+const { roster } = Astro.props as { roster: { label: string; names: string[] }[] };
+---
+<div class="roster">
+  {roster.map(({ label, names }) => (
+    <details>
+      <summary><span>{label} <span class="roster-count">{names.length}</span></span><i class="chevron" aria-hidden="true"></i></summary>
+      <ul>{names.map((name) => <li>{name}</li>)}</ul>
+    </details>
+  ))}
+</div>

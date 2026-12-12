@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import GroupProfile from '../../components/GroupProfile.astro';
+import { groups } from '../../data/content';
+export const getStaticPaths = () => groups.filter((group) => group.kind === 'clubs').map((group) => ({
+  params: { slug: group.slug },
+  props: { group },
+}));
+const { group } = Astro.props;
+---
+<Base title={group.name}>
+  <GroupProfile group={group} />
+</Base>

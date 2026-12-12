@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import EventFeed from '../components/EventFeed.astro';
+import People from '../components/People.astro';
+import { council, featuredResults, groupPath, groups } from '../data/content';
+const dramaImage = groups.find((group) => group.slug === 'drama')?.gallery[3];
+const folkImage = groups.find((group) => group.slug === 'duffmuttu')?.cover;
+const clubImage = groups.find((group) => group.slug === 'enqire-quiz-club')?.cover;
+const homeTeamCount = groups.filter((group) => group.kind === 'home-teams').length;
+const clubCount = groups.length - homeTeamCount;
+---
+<Base title="Culture at NIT Calicut" description="Recent achievements, upcoming events, and the home teams and cultural clubs of NIT Calicut.">
+  <section class="hero">
+    {dramaImage && (
+      <figure class="hero-photo">
+        <img src={dramaImage.src} alt={dramaImage.alt} width={dramaImage.width} height={dramaImage.height} fetchpriority="high" />
+        <figcaption>The Act <span>·</span> Drama Home Team</figcaption>
+      </figure>
+    )}
+    <div class="container hero-inner">
+      <h1>Culture at<br /><em>NIT Calicut</em></h1>
+      <p>Campus performances, competitions, and the student groups behind them.</p>
+      <div class="hero-actions">
+        <a class="button button-gold" href="/home-teams/">Explore Home Teams</a>
+        <a class="button button-light" href="/clubs/">Explore Cultural Clubs</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container updates-grid">
+    <section class="updates-section" aria-labelledby="achievement-heading">
+      <div class="section-heading">
+        <h2 id="achievement-heading">Recent Achievements</h2>
+      </div>
+      <ul class="results-list">
+        {featuredResults.map(({ result, event, group, place }) => (
+          <li>
+            <a href={groupPath(group) + '#achievements'}>
+              <span class="result-medal" aria-hidden="true">{place}</span>
+              <span class="result-content">
+                <strong>{group.name}</strong>
+                <span>{result}</span>
+              </span>
+              <span class="result-event">{event}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section class="updates-section" aria-labelledby="events-heading">
+      <div class="section-heading">
+        <h2 id="events-heading">Upcoming Events</h2>
+      </div>
+      <EventFeed variant="home" limit={3} empty="Dates will appear here once events are confirmed." />
+    </section>
+  </div>
+
+  <section class="home-council">
+    <div class="container council-preview">
+      <div>
+        <p class="section-kicker">Academic year 2026–27</p>
+        <h2>Cultural Council</h2>
+        {council.length === 0 && <p>The current council roster is awaiting confirmation.</p>}
+      </div>
+      <a class="button button-outline" href="/council/">View Cultural Council</a>
+      {council.length > 0 && <People people={council.slice(0, 4)} showPortraits={false} />}
+    </div>
+  </section>
+
+  <section class="container directory-preview" aria-labelledby="directory-heading">
+    <h2 id="directory-heading">Find your group</h2>
+    <div class="discovery-grid">
+      <a class="discovery-card discovery-photo" href="/home-teams/">
+        {folkImage && <img src={folkImage.src} alt="" width={folkImage.width} height={folkImage.height} loading="lazy" />}
+        <div>
+          <span class="discovery-count">{homeTeamCount} teams</span>
+          <h3>Home Teams</h3>
+          <p>Dance, theatre, folk arts, quizzing, and debate.</p>
+        </div>
+      </a>
+      <a class="discovery-card discovery-photo" href="/clubs/">
+        {clubImage && <img src={clubImage.src} alt="" width={clubImage.width} height={clubImage.height} loading="lazy" />}
+        <div>
+          <span class="discovery-count">{clubCount} clubs</span>
+          <h3>Cultural Clubs</h3>
+          <p>Student communities across the arts, adventure, literature, and more.</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="home-calendar">
+    <div class="container calendar-preview">
+      <div>
+        <h2>Cultural Calendar</h2>
+        <p>Browse confirmed events by month or see what’s coming up next.</p>
+      </div>
+      <div>
+        <a class="button button-primary" href="/calendar/">Month view</a>
+        <a class="button button-outline" href="/calendar/?view=agenda">Upcoming agenda</a>
+      </div>
+    </div>
+  </section>
+</Base>
