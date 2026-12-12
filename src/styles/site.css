@@ -177,7 +177,10 @@ details[open] > summary .chevron { transform: translateY(.1rem) rotate(225deg); 
 .initials { display: grid; place-items: center; color: var(--wine); background: #f4e7de; font-weight: 750; }
 .person-card strong, .person-card div span { display: block; }
 .person-card div span { color: var(--muted); }
-.council-body .people-grid { margin-top: .85rem; }
+.council-group { margin-top: 1.5rem; }
+.council-group + .council-group { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.council-group h3 { font-size: clamp(1.35rem, 2.7vw, 1.85rem); }
+.council-group .people-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.75rem), 1fr)); margin-top: .85rem; }
 .roster { max-width: 58rem; }
 .roster details { border-bottom: 1px solid var(--line); }
 .roster summary { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding-block: .75rem; color: var(--wine); font-weight: 750; }

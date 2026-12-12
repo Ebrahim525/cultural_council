@@ -2,12 +2,33 @@
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import People from '../components/People.astro';
-import { council } from '../data/content';
+import { council, type Person } from '../data/content';
+
+const sections = [
+  { id: 'secretaries', title: 'Secretaries', role: /\bSecretary\b/i },
+  { id: 'event-coordinators', title: 'Event Coordinators', role: /^Event Coordinator\b/i },
+  { id: 'senior-executives', title: 'Senior Executives', role: /^Senior Executive\b/i },
+  { id: 'team-heads', title: 'Team Heads', role: /\bHead\b/i },
+  { id: 'home-team-captains', title: 'Home Team Captains', role: /^Home Team Captain\b/i },
+  { id: 'junior-executives', title: 'Junior Executives', role: /^Junior Executive\b/i },
+  { id: 'other-members', title: 'Other Council Members', role: /.*/ },
+].map((section) => ({ ...section, people: [] as Person[] }));
+
+for (const person of council) {
+  sections.find(({ role }) => role.test(person.role))?.people.push(person);
+}
 ---
 <Base title="Cultural Council">
   <PageIntro label="Academic year 2026–27" title="Cultural Council" />
   <section class="container council-body" aria-labelledby="council-members">
     <h2 id="council-members">Council Members</h2>
-    {council.length ? <People people={council} showPortraits={false} /> : <p class="empty-panel">The current council roster is awaiting confirmation.</p>}
+    {council.length
+      ? sections.filter(({ people }) => people.length).map(({ id, title, people }) => (
+        <section class="council-group" aria-labelledby={id}>
+          <h3 id={id}>{title}</h3>
+          <People people={people} showPortraits={false} />
+        </section>
+      ))
+      : <p class="empty-panel">The current council roster is awaiting confirmation.</p>}
   </section>
 </Base>
