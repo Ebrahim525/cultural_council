@@ -15,12 +15,14 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         <button type="button" data-view="month" aria-pressed="true">Month view</button>
         <button type="button" data-view="agenda" aria-pressed="false">Upcoming agenda</button>
       </div>
-      <label class="calendar-filter">Organizer
-        <select id="calendar-organizer">
-          <option value="">All organizers</option>
-          {organizers.map((organizer) => <option value={organizer}>{organizer}</option>)}
-        </select>
-      </label>
+      {organizers.length > 1 && (
+        <label class="calendar-filter">Organizer
+          <select id="calendar-organizer">
+            <option value="">All organizers</option>
+            {organizers.map((organizer) => <option value={organizer}>{organizer}</option>)}
+          </select>
+        </label>
+      )}
     </div>
     <div class="calendar-month" hidden>
       <div class="calendar-month-header">
@@ -59,7 +61,7 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const heading = document.querySelector<HTMLElement>('#month-label')!;
   const agendaHeading = document.querySelector<HTMLElement>('#agenda-label')!;
   const empty = document.querySelector<HTMLElement>('#agenda-empty')!;
-  const filter = document.querySelector<HTMLSelectElement>('#calendar-organizer')!;
+  const filter = document.querySelector<HTMLSelectElement>('#calendar-organizer');
   const records = Array.from(document.querySelectorAll<HTMLLIElement>('.agenda-events li'));
   const controls = toolbar.querySelectorAll<HTMLButtonElement>('[data-view]');
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date());
@@ -105,9 +107,10 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   function render() {
     const currentMonth = displayed.toISOString().slice(0, 7);
+    const organizer = filter?.value;
     const visible = records.filter((record) => {
       const date = record.dataset.date || '';
-      const organizerMatches = !filter.value || record.dataset.organizer === filter.value;
+      const organizerMatches = !organizer || record.dataset.organizer === organizer;
       return organizerMatches && (view === 'month' ? date.startsWith(currentMonth) : date >= today);
     });
     const visibleSet = new Set(visible);
@@ -136,7 +139,7 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     history.replaceState(null, '', url);
     render();
   }));
-  filter.addEventListener('change', render);
+  filter?.addEventListener('change', render);
   toolbar.hidden = false;
   render();
 </script>
