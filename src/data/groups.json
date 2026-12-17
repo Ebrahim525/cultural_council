@@ -138,7 +138,7 @@
   },
   {
     "slug": "dance",
-    "name": "Thematic Dance",
+    "name": "NDC Thematic Dance",
     "kind": "home-teams",
     "category": "Dance",
     "intro": [],
@@ -237,6 +237,117 @@
         ]
       }
     ],
+    "gallery": [],
+    "cover": null
+  },
+  {
+    "slug": "dance",
+    "name": "RAW Project",
+    "kind": "home-teams",
+    "category": "Dance",
+    "intro": [
+      "The Raw Project is the official non-thematic dance home team of NIT Calicut. We are driven by a clear vision to build a thriving dance community within the campus while pushing ourselves to stand toe-to-toe with the best collegiate dance teams. ​We are students of the craft first, constantly learning, evolving, and striving to raise our own bar in the art of dance. Every time we step onto a competition stage, we carry more than just a routine, we represent NITC with pride working relentlessly to make sure the NITC name stands high."
+    ],
+    "execom": [
+      {
+        "name": "Akshath Maniyil Sanal",
+        "role": "Captain"
+      },
+      {
+        "name": "Amith KB",
+        "role": "Vice Captain"
+      },
+      {
+        "name": "Bijoy Babu",
+        "role": "Treasurer"
+      },
+      {
+        "name": "Kavya Sankar",
+        "role": "Treasurer"
+      },
+      {
+        "name": "Abhiram Sanal Kumar",
+        "role": "PRC"
+      },
+      {
+        "name": "Alfia Ashraf",
+        "role": "Media Head"
+      }
+    ],
+    "members": [
+      {
+        "label": "B23",
+        "names": [
+          "Aardra KV",
+          "Akshath MS",
+          "Amith KB",
+          "Ananya Sunu",
+          "Anupama V",
+          "Anvi Shah",
+          "Bijoy Babu",
+          "Niharika Suvarna",
+          "Kavya Sankar"
+        ]
+      },
+      {
+        "label": "B24",
+        "names": [
+          "Abhiram SK",
+          "Anviya Shiju",
+          "Alfia Ashraf",
+          "Rithika AS",
+          "Vaishnendu M"
+        ]
+      },
+      {
+        "label": "B25",
+        "names": [
+          "Adhith G",
+          "Alina S",
+          "Arun Khash",
+          "Jiya Krishnan",
+          "Keerthi Mayuri",
+          "Namita Rajou",
+          "Shela Samreen",
+          "Shivani PS",
+          "Shretha Sathish"
+        ]
+      },
+      {
+        "label": "B26",
+        "names": [
+          "Aditya Sharma",
+          "Alena AK",
+          "Archa AV",
+          "Arundhati Anand",
+          "Ghanashyam RS",
+          "Lakshita Sudarsan",
+          "Maria George",
+          "Saavan Vinod"
+        ]
+      },
+      {
+        "label": "M26",
+        "names": [
+          "Elandheeran",
+          "Sanghamitra Menon"
+        ]
+      }
+    ],
+    "achievements": [
+      "Performed on the Indian Super League(ISL) stage alongside GABR",
+      "Got to share the stage with VEDAN as his dancers on Tathva 2026 stage",
+      "NIT Calicut - Ragam 2026 - 2nd Place",
+      "IIIT Kottayam - Apoorv 2025 - 1st Place",
+      "College of Engineering Kidangoor - 2025 - 1st Place",
+      "College of Engineering Kidangoor - Steps and Synchro 2025 - 2nd Place",
+      "Carmel College of Engineering - 2025 - 2nd Place",
+      "St. Thomas College of Engineering, Chengannur - 2025 - 3rd Place"
+    ],
+    "pastEvents": [
+      "We host a yearly workshop conducted by the members of The Raw Project. This is mainly done to pass on the dance knowledge we have gained through a season to the people of NITC and to progress our long term goal of building a strong Dance Community within our campus. Apart from ragam and various other competitions, we make sure to take part in all in-campus events like Independence Day, Orientation Day, Foundation Day, Navaragam, club events like Sunset by the Main, Sulaimani Nights etc."
+    ],
+    "alumni": [],
     "gallery": [],
     "cover": null
   },
