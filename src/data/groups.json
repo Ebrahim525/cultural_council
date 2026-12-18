@@ -137,7 +137,7 @@
     }
   },
   {
-    "slug": "dance",
+    "slug": "ndc",
     "name": "NDC Thematic Dance",
     "kind": "home-teams",
     "category": "Dance",
@@ -241,7 +241,7 @@
     "cover": null
   },
   {
-    "slug": "dance",
+    "slug": "raw_project",
     "name": "RAW Project",
     "kind": "home-teams",
     "category": "Dance",
